@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0e0d" />
+  <title>Special 31 — Carta de Drinks</title>
+  <meta name="description" content="Carta de drinks autorais e sem álcool do Special 31, otimizada para mobile." />
+  <style>
+    :root {
+      --bg: #0f0e0d;
+      --bg-elevated: #181614;
+      --card: #1d1b18;
+      --text: #f3efe9;
+      --muted: #b6aea3;
+      --accent: #d4a359;
+      --accent-soft: rgba(212, 163, 89, 0.14);
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 16px;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(212, 163, 89, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    /* Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 14, 13, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 16px 12px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .view-toggle {
+      display: flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      width: 34px;
+      height: 30px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .view-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Search */
+    .search-wrap {
+      margin-bottom: 10px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Filter Pills */
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter-btn {
+      flex: 0 0 auto;
+      background: var(--bg-elevated);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #14110c;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Content Area */
+    main {
+      padding: 16px;
+    }
+
+    .count-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* LIST VIEW (Default mobile-first) */
+    .drinks-container.list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drinks-container.list .card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .drinks-container.list .card:active {
+      transform: scale(0.985);
+      border-color: rgba(212, 163, 89, 0.5);
+    }
+
+    .drinks-container.list .thumb {
+      width: 78px;
+      height: 78px;
+      flex: 0 0 78px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #141210;
+    }
+
+    .drinks-container.list .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .drinks-container.list .pill {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+
+    .drinks-container.list .card-title {
+      font-size: 1.02rem;
+      font-weight: 650;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .drinks-container.list .card-sub {
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-top: 1px;
+    }
+
+    .drinks-container.list .card-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* GRID VIEW (2-column mobile) */
+    .drinks-container.grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .drinks-container.grid .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+
+    .drinks-container.grid .card:active {
+      transform: scale(0.98);
+    }
+
+    .drinks-container.grid .thumb {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: #141210;
+    }
+
+    .drinks-container.grid .card-body {
+      padding: 10px 11px 12px;
+    }
+
+    .drinks-container.grid .pill {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+
+    .drinks-container.grid .card-title {
+      font-size: 0.94rem;
+      font-weight: 650;
+      line-height: 1.2;
+    }
+
+    .drinks-container.grid .card-sub {
+      font-size: 0.76rem;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .drinks-container.grid .card-desc {
+      display: none;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pill.alcoolico { color: #f0c27b; }
+    .pill.sem-alcool { color: #8be0b8; }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 16px 32px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      border-top: 1px solid var(--border);
+      margin-top: 16px;
+    }
+
+    /* Bottom-Sheet Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      background: var(--bg-elevated);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--border);
+      overflow-y: auto;
+      position: relative;
+      animation: slideUp 0.24s ease-out;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 10px auto;
+    }
+
+    .sheet-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 300px;
+      overflow: hidden;
+      background: #141210;
+      position: relative;
+    }
+
+    .sheet-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sheet-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 14, 13, 0.78);
+      color: var(--text);
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .sheet-content {
+      padding: 18px 20px 24px;
+    }
+
+    .sheet-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sheet-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .sheet-sub {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    .sheet-section {
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .sheet-section strong {
+      display: block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Desktop subtle frame */
+    @media (min-width: 560px) {
+      body { background: #090808; }
+      .app {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.7);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">
+          <span>Special 31</span>
+          <h1>Carta de Drinks</h1>
+        </div>
+        <div class="view-toggle" role="group" aria-label="Modo de visualização">
+          <button id="btnList" class="view-btn" title="Visualização em lista" aria-label="Lista">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+          <button id="btnGrid" class="view-btn active" title="Visualização em grade" aria-label="Grade">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Buscar drink ou ingrediente..." aria-label="Buscar drink" />
+      </div>
+
+      <div class="filters" role="tablist" aria-label="Categorias">
+        <button class="filter-btn active" data-filter="todos">Todos (16)</button>
+        <button class="filter-btn" data-filter="alcoolico">Alcoólicos (10)</button>
+        <button class="filter-btn" data-filter="sem-alcool">Sem Álcool (6)</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="countLabel" class="count-label">Exibindo 16 drinks</div>
+      <div id="drinksContainer" class="drinks-container grid"></div>
+    </main>
+
+    <footer>
+      Special 31 &bull; Carta digital mobile-first
+    </footer>
+  </div>
+
+  <!-- Bottom Sheet Modal -->
+  <div id="sheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-img-wrap">
+        <img id="sheetImg" src="" alt="" />
+        <button id="sheetClose" class="sheet-close" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="sheet-content">
+        <div id="sheetTag" class="sheet-tag"></div>
+        <h2 id="sheetTitle" class="sheet-title"></h2>
+        <div id="sheetSub" class="sheet-sub"></div>
+        <div class="sheet-section">
+          <strong>Base / Receita</strong>
+          <div id="sheetRecipe"></div>
+        </div>
+        <div class="sheet-section">
+          <strong>Inspiração &amp; Taça</strong>
+          <div id="sheetPlace"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const drinks = [
+      { name: "Lanikai", category: "alcoolico", categoryLabel: "Alcoólico", subtitle: "Vodka Sunrise", recipe: "Vodka, suco de laranja e degradê de grenadine sobre gelo, finalizado com fatia de laranja.", place: "Praia de Lanikai, Havaí • Copo alto gravado", image: "images/Lanikai.jpg" },
+      { name: "Hanauma", category: "alcoolico", categoryLabel: "Alcoólico", subtitle: "Anis rosé com gengibre", recipe: "Anis, água com gás, limão, gengibre e toque rosé de cranberry com hortelã.", place: "Baía de Hanauma, Havaí • Taça com poás", image: "images/Hanauma.jpg" },
+      { name: "Cala Mitjana", category: "alcoolico", categoryLabel: "Alcoólico", subtitle: "Carajillo 43", recipe: "Licor 43 e café espresso cremoso batidos com gelo, finalizados com grãos de café.", place: "Cala Mitjana, Menorca • Taça balão Licor 43", image: "images/Cala_Mitjana.jpg" },
+      { name: "Cala del Moro", category: "alcoolico", categoryLabel: "Alcoólico", subtitle: "Licor 43 com limão", recipe: "Licor 43, água com gás, limão fresco e gelo com twist de limão.", place: "Cala del Moro, Maiorca • Taça balão Licor 43", image: "images/Cala_del_Moro.jpg" },
+      { name: "Sa Calobra", category: "alcoolico", categoryLabel: "Alcoólico", subtitle: "Cachaça, mel e limão", recipe: "Cachaça, mel e suco de limão fresco sobre gelo, guarnecido com rodela de limão.", place: "Sa Calobra, Maiorca • Copo baixo canelado", image: "images/Sa_Calobra.jpg" },
+      { name: "Santanyi", category: "alcoolico", categoryLabel: "Alcoólico", subtitle: "Cachaça com tangerina", recipe: "Cachaça, xarope de tangerina, limão e hortelã sobre gelo triturado.", place: "Santanyí, Maiorca • Cálice canelado", image: "images/Santanyi.jpg" },
+      { name: "Es Trenc", category: "alcoolico", categoryLabel: "Alcoólico", subtitle: "Amarula com café", recipe: "Amarula cremosa e café gelado em camadas suaves sobre gelo.", place: "Praia de Es Trenc, Maiorca • Copo baixo canelado", image: "images/Es_Trenc.jpg" },
+      { name: "Portão de Brandemburgo", category: "alcoolico", categoryLabel: "Alcoólico", subtitle: "Espresso com doce de leite", recipe: "Vodka, licor cremoso de doce de leite e espresso encorpado com crema de caramelo.", place: "Berlim, Alemanha • Copo baixo canelado", image: "images/Portao_de_Brandemburgo.jpg" },
+      { name: "Isola Bella", category: "alcoolico", categoryLabel: "Alcoólico", subtitle: "Anis com água gelada", recipe: "Licor de anis e água mineral gelada cristalina sobre pedras de gelo.", place: "Taormina, Sicília • Taça com poás", image: "images/Isola_Bella.jpg" },
+      { name: "Positano", category: "alcoolico", categoryLabel: "Alcoólico", subtitle: "Limoncello tônica", recipe: "Limoncello e água tônica bem gelada com twist de limão-siciliano.", place: "Costa Amalfitana, Itália • Cálice canelado", image: "images/Positano.jpg" },
+      { name: "Etna", category: "sem-alcool", categoryLabel: "Sem Álcool", subtitle: "Mocktail de laranja sanguínea", recipe: "Soda de laranja sanguínea, gelo, ramo de alecrim e rodela de laranja.", place: "Vulcão Etna, Sicília • Copo baixo canelado", image: "images/Etna.jpg" },
+      { name: "Palermo Royale", category: "sem-alcool", categoryLabel: "Sem Álcool", subtitle: "Mocktail de romã", recipe: "Suco de romã gelado, água com gás, hortelã fresca e sementes de romã.", place: "Palermo, Sicília • Cálice canelado", image: "images/Palermo_Royale.jpg" },
+      { name: "Ravello", category: "sem-alcool", categoryLabel: "Sem Álcool", subtitle: "Chá gelado de verbena-limão", recipe: "Infusão gelada de verbena-limão com água com gás e fatias de limão.", place: "Costa Amalfitana, Itália • Taça com poás", image: "images/Ravello.jpg" },
+      { name: "Waipi'o Valley", category: "sem-alcool", categoryLabel: "Sem Álcool", subtitle: "Tropical de abacaxi & coco", recipe: "Abacaxi, água de coco e toque de limão sobre gelo, com hortelã.", place: "Waipi'o Valley, Havaí • Copo alto gravado", image: "images/Waipio_Valley.jpg" },
+      { name: "Diamond Head", category: "sem-alcool", categoryLabel: "Sem Álcool", subtitle: "Hibisco & goiaba", recipe: "Chá de hibisco, suco de goiaba e água com gás com flor comestível e limão.", place: "Honolulu, Havaí • Cálice canelado", image: "images/Diamond_Head.jpg" },
+      { name: "Ciudad de las Artes", category: "sem-alcool", categoryLabel: "Sem Álcool", subtitle: "Tônica cítrica de maracujá", recipe: "Tônica cítrica, polpa de maracujá e laranja desidratada sobre gelo.", place: "Valência, Espanha • Copo alto gravado", image: "images/Ciudad_de_las_Artes.jpg" }
+    ];
+
+    const container = document.getElementById("drinksContainer");
+    const countLabel = document.getElementById("countLabel");
+    const searchInput = document.getElementById("searchInput");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const btnList = document.getElementById("btnList");
+    const btnGrid = document.getElementById("btnGrid");
+
+    const sheetBackdrop = document.getElementById("sheetBackdrop");
+    const sheetClose = document.getElementById("sheetClose");
+    const sheetImg = document.getElementById("sheetImg");
+    const sheetTag = document.getElementById("sheetTag");
+    const sheetTitle = document.getElementById("sheetTitle");
+    const sheetSub = document.getElementById("sheetSub");
+    const sheetRecipe = document.getElementById("sheetRecipe");
+    const sheetPlace = document.getElementById("sheetPlace");
+
+    let activeFilter = "todos";
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = drinks.filter(d => {
+        const matchCat = activeFilter === "todos" || d.category === activeFilter;
+        const matchQ = !q || d.name.toLowerCase().includes(q) || d.subtitle.toLowerCase().includes(q) || d.recipe.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      countLabel.textContent = filtered.length === 1 ? "Exibindo 1 drink" : `Exibindo ${filtered.length} drinks`;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty">Nenhum drink encontrado para "${searchInput.value}".</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(d => `
+        <article class="card" data-name="${d.name}" tabindex="0">
+          <div class="thumb">
+            <img src="${d.image}" alt="${d.name}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <span class="pill ${d.category}">${d.categoryLabel}</span>
+            <div class="card-title">${d.name}</div>
+            <div class="card-sub">${d.subtitle}</div>
+            <p class="card-desc">${d.recipe}</p>
+          </div>
+        </article>
+      `).join("");
+
+      container.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", () => {
+          const drink = drinks.find(d => d.name === card.dataset.name);
+          if (drink) openSheet(drink);
+        });
+      });
+    }
+
+    function openSheet(drink) {
+      sheetImg.src = drink.image;
+      sheetImg.alt = drink.name;
+      sheetTag.textContent = drink.categoryLabel;
+      sheetTitle.textContent = drink.name;
+      sheetSub.textContent = drink.subtitle;
+      sheetRecipe.textContent = drink.recipe;
+      sheetPlace.textContent = drink.place;
+      sheetBackdrop.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeSheet() {
+      sheetBackdrop.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    btnList.addEventListener("click", () => {
+      btnList.classList.add("active");
+      btnGrid.classList.remove("active");
+      container.className = "drinks-container list";
+    });
+
+    btnGrid.addEventListener("click", () => {
+      btnGrid.classList.add("active");
+      btnList.classList.remove("active");
+      container.className = "drinks-container grid";
+    });
+
+    searchInput.addEventListener("input", render);
+    sheetClose.addEventListener("click", closeSheet);
+    sheetBackdrop.addEventListener("click", e => {
+      if (e.target === sheetBackdrop) closeSheet();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeSheet();
+    });
+
+    render();
+  </script>
+</body>
+</html>
